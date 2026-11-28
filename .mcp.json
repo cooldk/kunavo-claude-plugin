@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "kunavo": {
+      "command": "npx",
+      "args": ["-y", "kunavo-mcp@0.1"],
+      "env": {
+        "KUNAVO_API_KEY": "${user_config.kunavo_api_key}"
+      }
+    }
+  }
+}

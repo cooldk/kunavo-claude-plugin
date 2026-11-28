@@ -1,0 +1,17 @@
+{
+  "name": "kunavo",
+  "owner": {
+    "name": "Kunavo",
+    "url": "https://kunavo.com"
+  },
+  "description": "Kunavo for Claude Code: text, image, video and music models of the Kunavo AI gateway, with live prices, from one API key.",
+  "plugins": [
+    {
+      "name": "kunavo",
+      "source": ".",
+      "description": "List Kunavo models with live prices, ask other text models, generate images, video and music, and read your API key's usage.",
+      "category": "productivity",
+      "homepage": "https://kunavo.com"
+    }
+  ]
+}

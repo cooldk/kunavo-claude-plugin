@@ -1,0 +1,33 @@
+{
+  "name": "kunavo",
+  "displayName": "Kunavo",
+  "description": "Use the Kunavo AI gateway from Claude Code: list models with live prices, ask other text models, generate images, video and music, and read what your API key has spent. Adds the Kunavo MCP server and a skill that knows how to use it.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Kunavo",
+    "url": "https://kunavo.com"
+  },
+  "homepage": "https://kunavo.com",
+  "repository": "https://github.com/cooldk/kunavo-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "kunavo",
+    "ai-gateway",
+    "mcp",
+    "image-generation",
+    "video-generation",
+    "music-generation",
+    "llm",
+    "models",
+    "pricing"
+  ],
+  "userConfig": {
+    "kunavo_api_key": {
+      "type": "string",
+      "title": "Kunavo API key",
+      "description": "Your Kunavo API key (it starts with sk-kn-). Create one at https://kunavo.com/app/keys",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}
