@@ -92,7 +92,7 @@ describe("the MCP server the plugin starts", () => {
     const server = mcp.mcpServers.kunavo;
     expect(server.command).toBe("npx");
     expect(server.args[0]).toBe("-y");
-    expect(server.args[1]).toMatch(/^kunavo-mcp@\d+\.\d+$/);
+    expect(server.args[1]).toBe("kunavo-mcp@0.1.0");
     expect(server.env).toEqual({ KUNAVO_API_KEY: "${user_config.kunavo_api_key}" });
   });
 
