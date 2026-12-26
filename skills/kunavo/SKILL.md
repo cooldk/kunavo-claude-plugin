@@ -101,20 +101,14 @@ the conversation: it belongs in the plugin's setting or in the environment.
    - A tool says which of these it is: "nothing was sent", a refusal, or "it
      is not known whether". Go by what it says, not by the fact that it
      failed.
-6. **Stop on 402.** It means the balance is too low or a spend limit was hit.
-   Show the user the amounts and the top-up link the answer carries (a
-   refusal for a limit carries no amounts: its message says which limit it
-   was, and `get_balance` shows what is left under each), and do not retry
-   unless it says an auto-recharge is in progress. **Check the balance before
-   an expensive request**: `get_balance` says what the key can spend right
-   now. A request is refused when its estimate is more than `available_usd`
-   (with auto-recharge on, the wallet may first be refilled, a charge to the
-   saved payment method, but only when its balance is under the threshold the
-   account's owner set), or more than the `remaining_usd` of a monthly limit,
-   which counts settled spend only and which the API judges on a count of its
-   own up to a minute old: near a limit a request under `remaining_usd` can be
-   refused, or one over it admitted by as much as was charged in the last
-   minute, so treat it as approximate.
+6. **Stop on 402.** Do not retry a 402 automatically. Show the wallet
+   amounts and top-up link when supplied. For a monthly limit, identify
+   the affected limit from the message. Ask the account holder to resolve
+   the balance or limit and confirm before any new billable request.
+   **Check the balance before an expensive request** with `get_balance`.
+   Compare the estimate with `available_usd` after holds and separately
+   with each monthly limit's `remaining_usd`. Monthly spend can lag by
+   up to a minute. Concurrent requests can also affect the result.
 7. **Usage is not the balance.** `get_usage` reports what this API key has
    used; `get_balance` is the balance.
 

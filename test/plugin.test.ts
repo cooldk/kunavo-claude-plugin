@@ -423,17 +423,21 @@ describe("the curl recipes of the reference", () => {
   it("says in the reference what the balance is compared with, and that the estimate is not the charge", () => {
     const text = flat(reference);
     expect(text).toContain("It refuses the request with a 402 when that is more than `available_usd`, or more than a `remaining_usd`.");
-    // A refill only under the owner's threshold (the gateway's
-    // auto-recharge-decision.ts), and a limit judged on the API's own count.
-    expect(text).toContain(
-      "With auto-recharge on, a request over `available_usd` can first have the wallet refilled from the saved payment method (a charge to it) and be tried once more, but only when `balance_usd` (holds not taken off) is under the threshold the account's owner set and the limits on refills allow it;"
-    );
     expect(text).toContain(
       "The limits count settled spend only, on a count the API keeps for up to a minute: near a limit a request under `remaining_usd` can be refused, or one over it admitted by as much as was charged in the last minute, and requests running at the same time can together pass a limit."
     );
     expect(text).toContain("or 32,000 output tokens when it sets none");
     expect(text).toContain("The estimate is not the charge");
     expect(text).not.toMatch(/no balance endpoint/);
+  });
+
+  it("requires a new confirmation after a balance or spending-limit refusal", () => {
+    for (const page of [skill, reference]) {
+      const text = flat(page);
+      expect(text).toContain("Do not retry a 402 automatically.");
+      expect(text).toContain("resolve the balance or limit and confirm before any new billable request");
+      expect(text).not.toMatch(/auto[-_ ]?recharge|retry-after/i);
+    }
   });
 
   const bad = { status: 502, body: { error: { message: "Upstream provider error", type: "upstream_error" } } };
@@ -722,7 +726,8 @@ describe("the curl recipes of the reference", () => {
     const body = last(out.stdout);
     expect(body.error.code).toBe("insufficient_balance");
     expect(body.error.topup_url).toBe("https://kunavo.com/app/billing?topup=20");
-    // Refused at the submit: nothing was polled.
+    // One refused submission. No retry and no polling.
+    expect(api.requests.filter((r) => r.method === "POST")).toHaveLength(1);
     expect(api.requests.filter((r) => r.method === "GET")).toHaveLength(0);
   });
 });

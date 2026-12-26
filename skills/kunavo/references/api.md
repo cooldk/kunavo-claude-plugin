@@ -400,19 +400,14 @@ curl -sS --max-time 30 "$BASE/balance" \
   key and a cap on the whole account, each `null` when there is none, else
   `limit_usd`, `spent_usd` (up to a minute behind), `remaining_usd` and
   `resets_at`.
-- `auto_recharge.status`: `on`, `paused` or `off`.
 
 Before a request runs the API reserves an estimate of its cost: for an image
 or a video the listed price of its tier, times the seconds on a model billed
 per second and times the number of images asked for; for a text request its
 input plus its `max_tokens` of output, or 32,000 output tokens when it sets
 none. It refuses the request with a 402 when that is more than
-`available_usd`, or more than a `remaining_usd`. With auto-recharge on, a
-request over `available_usd` can first have the wallet refilled from the
-saved payment method (a charge to it) and be tried once more, but only when
-`balance_usd` (holds not taken off) is under the threshold the account's
-owner set and the limits on refills allow it; a 402 that comes while a refill
-is under way has a `Retry-After` header. The limits count settled spend only,
+`available_usd`, or more than a `remaining_usd`.
+The limits count settled spend only,
 on a count the API keeps for up to a minute: near a limit a request under
 `remaining_usd` can be refused, or one over it admitted by as much as was
 charged in the last minute, and requests running at the same time can
@@ -430,5 +425,7 @@ A 402 whose `error.code` is `insufficient_balance` also carries
 request would reserve) and `error.topup_url`. Stop and show them to the user.
 A 402 for a monthly limit carries no amounts: its message says which limit
 it was, and the balance shows what is left under each.
-Retry only when the answer has a `Retry-After` header (`-D -` on a curl prints
-an answer's headers): an auto-recharge is then under way.
+Do not retry a 402 automatically. A retry header is not permission to
+spend. Ask the account holder to resolve the balance or limit and confirm
+before any new billable request. See the [billing guide](https://kunavo.com/docs/billing)
+and [error reference](https://kunavo.com/docs/errors).
